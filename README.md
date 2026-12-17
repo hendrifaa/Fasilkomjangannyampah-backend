@@ -72,10 +72,10 @@ RLS aktif di seluruh 11 tabel, dengan grant terpisah untuk role `anon` dan `auth
 
 ```
 responsibility = clamp(30 + min(1, action_points/388)*40 + Σ score_awarded, 0, 100)
-cleanliness    = clamp(30 + trash/26*32 + wipes/3*5 + tidies/8*8
+cleanliness    = clamp(30 + trash/26*32 + wipes/3*7 + tidies/8*8
                           + returns/4*8 + spots/6*15 − Σ cleanliness_penalty, 0, 100)
 total          = round((responsibility + cleanliness) / 2)
-grade          = S (≥90) · A (≥80) · B (≥65) · C (≥50) · D (<50)
+grade          = dari responsibility: S (≥90) · A (≥80) · B (≥65) · C (≥50) · D (<50)
 ```
 
 Rumus yang sama dicerminkan di `src/backend/scoring.ts` hanya untuk pratinjau di klien;
