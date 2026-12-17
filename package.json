@@ -1,0 +1,19 @@
+{
+  "name": "fasilkomjangannyampah-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Backend implementation for the 3D game Tinggalkan yang Baik: Supabase schema, RLS policies, SECURITY DEFINER RPCs, client modules, and test harness.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "react": "^19.0.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}

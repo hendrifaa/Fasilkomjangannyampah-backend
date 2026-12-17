@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.local
+
+# Environment files must never be committed. Only the safe template is tracked.
+.env
+.env.*
+!.env.example
+
+# Supabase CLI local state
+supabase/.env
+supabase/.temp/
+supabase/.branches/
+supabase/.vercel
+.vercel/
