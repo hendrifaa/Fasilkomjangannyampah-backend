@@ -24,7 +24,7 @@ Commit asli tetap ada di repo grup; repo ini adalah salinan kerja backend-nya.
 
 ```
 src/
-  backend/                 14 modul klien backend
+  backend/                 15 modul klien backend
     client.ts              inisialisasi Supabase + deteksi backend aktif
     auth.tsx               AuthProvider, signup/login/logout, profil
     sessions.ts            mulai/simpan/tinggalkan sesi game
@@ -36,15 +36,17 @@ src/
     leaderboard.ts         peringkat (all / week)
     achievements.ts        daftar achievement & achievement pemain
     analytics.ts           analitik admin
+    surveys.ts             analitik survei + refleksi (khusus admin)
     gameSync.ts            jembatan engine game <-> backend (store eksternal)
     index.ts               barrel export
     types.ts               tipe data backend
-  components/account/      10 komponen UI akun (login, profil, riwayat,
-                           leaderboard, achievement, profil publik, admin)
+  components/account/      11 komponen UI akun (login, profil, riwayat,
+                           leaderboard, achievement, profil publik, admin,
+                           dashboard hasil survei)
   game/types.ts            tipe bersama yang dibutuhkan modul backend
   vite-env.d.ts            deklarasi import.meta.env
 supabase/
-  migrations/              6 migrasi SQL
+  migrations/              7 migrasi SQL
   tests/                   harness PostgreSQL lokal + uji live e2e
   config.jsonc             konfigurasi Supabase CLI
 docs/                      7 dokumen penjelasan, demo, dan bahan presentasi
@@ -57,16 +59,42 @@ docs/                      7 dokumen penjelasan, demo, dan bahan presentasi
 `user_answers`, `game_results`, `user_surveys`, `user_reflections`, `achievements`,
 `user_achievements`. Semuanya memakai PK, FK, constraint unik/check, index, dan timestamp.
 
-14 fungsi Postgres:
+16 fungsi Postgres:
 
-- RPC fitur (9): `start_game_session`, `submit_answer`, `abandon_game_session`,
+- RPC fitur (11): `start_game_session`, `submit_answer`, `abandon_game_session`,
   `complete_game_session`, `get_leaderboard`, `get_player_stats`,
-  `get_public_session_answers`, `get_public_reflections`, `get_admin_analytics`
+  `get_public_session_answers`, `get_public_reflections`, `get_admin_analytics`,
+  `get_admin_survey_analytics`, `get_admin_reflection_entries`
 - Pembantu otorisasi (1): `is_admin`
 - Internal (2): `calculate_final_scores`, `award_achievements`
 - Trigger (2): `set_updated_at`, `handle_new_user`
 
 RLS aktif di seluruh 11 tabel, dengan grant terpisah untuk role `anon` dan `authenticated`.
+
+## Dashboard hasil survei (khusus admin)
+
+`supabase/migrations/20261218090000_admin_survey_analytics.sql` menambah dua RPC baca-saja
+yang masing-masing memeriksa `public.is_admin()` lebih dulu dan melempar `not_admin` bila
+gagal:
+
+| Fungsi | Hasil |
+| --- | --- |
+| `get_admin_survey_analytics(p_from, p_to)` | ringkasan responden, distribusi jawaban sebelum/sesudah, perubahan kesadaran, matriks perpindahan jawaban, perbandingan dengan `game_results`, tren harian |
+| `get_admin_reflection_entries(p_from, p_to, p_question, p_public_only, p_limit, p_offset)` | refleksi teks bebas, berhalaman, bisa disaring per pertanyaan dan status publik |
+
+Alasannya memakai fungsi baru: `user_surveys` dan `user_reflections` hanya punya policy
+RLS pemilik (`user_id = auth.uid()`), jadi admin yang login normal **tidak** bisa membaca
+baris pemain lain. Tidak ada policy baru yang ditambahkan dan tidak ada tabel yang diubah.
+
+Grant eksekusi dicabut dari `anon` secara eksplisit, karena Supabase memberi grant default
+`EXECUTE` ke `anon` untuk setiap fungsi baru di schema `public`.
+
+Sisi klien: `src/backend/surveys.ts` dan `src/components/account/SurveyResultsPanel.tsx`,
+muncul sebagai tab **Hasil Survei** di overlay akun hanya ketika `profile.role === 'admin'`.
+
+Konten survei tidak disimpan di tabel — pertanyaan dan pilihan jawaban ada di
+`src/components/StartScreen.tsx` dan `EndScreen.tsx`, dan dashboard memakai label yang sama
+persis.
 
 ## Rumus skor (sumber kebenaran: database)
 

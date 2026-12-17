@@ -30,12 +30,21 @@ export type { LeaderboardPeriod } from './leaderboard';
 export { getPlayerStats } from './stats';
 export { listAchievements, listUserAchievements } from './achievements';
 export { getAdminAnalytics } from './analytics';
+export { getAdminSurveyAnalytics, getAdminReflectionEntries } from './surveys';
 
 export type {
   AccountView,
   Achievement,
   AchievementId,
   AdminAnalytics,
+  AdminReflectionEntry,
+  AdminReflectionPage,
+  AdminSurveyAnalytics,
+  AdminSurveyAwareness,
+  AdminSurveyDailyPoint,
+  AdminSurveyGameplayComparison,
+  AdminSurveyReflections,
+  AdminSurveySummary,
   AuthCallResult,
   AuthUser,
   CompletionResult,
@@ -56,7 +65,10 @@ export type {
   StartSessionResult,
   SubmitAnswerResult,
   SurveyAnswerValue,
+  SurveyDateRange,
+  SurveyDistributionRow,
   SurveyPhase,
+  SurveyTransitionRow,
   UserAchievement,
   UserAnswer,
   UserAnswerWithText,

@@ -359,6 +359,118 @@ export interface AdminAnalytics {
 }
 
 // ---------------------------------------------------------------------------
+// Admin survey dashboard
+// ---------------------------------------------------------------------------
+// Shapes returned by the admin-only RPCs in
+// supabase/migrations/20261218090000_admin_survey_analytics.sql:
+//
+//   get_admin_survey_analytics(p_from, p_to)      -> AdminSurveyAnalytics
+//   get_admin_reflection_entries(...)             -> AdminReflectionPage
+//
+// Both raise 'not_admin' for anyone whose profile.role is not 'admin'.
+
+/** One answer option with its share of the answers for that phase. */
+export interface SurveyDistributionRow {
+  answer: SurveyAnswerValue;
+  count: number;
+  /** Percentage of the answers for this phase, 0..100, one decimal. */
+  percent: number;
+}
+
+/** Observed pre -> post movement across sessions that answered both phases. */
+export interface SurveyTransitionRow {
+  pre_answer: SurveyAnswerValue;
+  post_answer: SurveyAnswerValue;
+  count: number;
+}
+
+export interface AdminSurveySummary {
+  /** Distinct players who submitted at least one survey answer. */
+  total_respondents: number;
+  total_answers: number;
+  pre_count: number;
+  post_count: number;
+  /** Sessions that answered both the pre and the post survey. */
+  completed_surveys: number;
+}
+
+/**
+ * Averages on a 0..2 scale (ya_selalu = 2, kadang = 1, belum = 0) over the
+ * sessions that answered both phases. Null when nothing is paired yet.
+ */
+export interface AdminSurveyAwareness {
+  pre_average: number | null;
+  post_average: number | null;
+  delta: number | null;
+  paired_count: number;
+}
+
+export interface AdminSurveyReflections {
+  total: number;
+  public_count: number;
+  sessions: number;
+  by_question: Array<{ question: ReflectionKey; count: number }>;
+}
+
+/** Survey answers joined to the finished game of the same session. */
+export interface AdminSurveyGameplayComparison {
+  respondents: { count: number; average_total_score: number | null };
+  non_respondents: { count: number; average_total_score: number | null };
+  by_pre_answer: Array<{
+    answer: SurveyAnswerValue;
+    players: number;
+    average_total_score: number | null;
+    average_responsibility: number | null;
+    average_cleanliness: number | null;
+  }>;
+}
+
+export interface AdminSurveyDailyPoint {
+  /** Local (Asia/Jakarta) date, YYYY-MM-DD. */
+  date: string;
+  pre: number;
+  post: number;
+}
+
+export interface AdminSurveyAnalytics {
+  range: { from: string; to: string };
+  summary: AdminSurveySummary;
+  pre_distribution: SurveyDistributionRow[];
+  post_distribution: SurveyDistributionRow[];
+  awareness: AdminSurveyAwareness;
+  transitions: SurveyTransitionRow[];
+  reflections: AdminSurveyReflections;
+  survey_vs_gameplay: AdminSurveyGameplayComparison;
+  /** Up to the last 30 days inside the selected range, oldest first. */
+  daily_trend: AdminSurveyDailyPoint[];
+}
+
+/** One free-text reflection as returned to an administrator. */
+export interface AdminReflectionEntry {
+  id: string;
+  session_id: string;
+  username: string;
+  display_name: string | null;
+  reflection_question: ReflectionKey;
+  reflection_answer: string;
+  is_public: boolean;
+  created_at: string;
+}
+
+export interface AdminReflectionPage {
+  total: number;
+  limit: number;
+  offset: number;
+  entries: AdminReflectionEntry[];
+}
+
+/** Optional inclusive created_at bounds shared by the admin survey RPCs. */
+export interface SurveyDateRange {
+  from?: string | null;
+  to?: string | null;
+}
+
+// ---------------------------------------------------------------------------
 // Canonical game constants — MUST equal src/game/rules.ts & worldData.ts
 // ---------------------------------------------------------------------------
 export const CANONICAL = {

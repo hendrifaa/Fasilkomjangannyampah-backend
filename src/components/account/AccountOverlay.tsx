@@ -8,10 +8,11 @@ import { HistoryPanel } from './HistoryPanel';
 import { LeaderboardPanel } from './LeaderboardPanel';
 import { ProfilePanel } from './ProfilePanel';
 import { PublicProfilePanel } from './PublicProfilePanel';
+import { SurveyResultsPanel } from './SurveyResultsPanel';
 import { Spinner } from './ui';
 
-/** AccountView + the 'achievements' tab that only lives inside the overlay. */
-type AccountTab = AccountView | 'achievements';
+/** AccountView + the 'achievements' and admin 'survey' tabs (overlay only). */
+type AccountTab = AccountView | 'achievements' | 'survey';
 
 const TABS: Array<{ id: AccountTab; label: string }> = [
   { id: 'profile', label: 'Profil' },
@@ -144,12 +145,20 @@ export function AccountOverlay({
                 </TabButton>
               ))}
               {isAdmin && (
-                <TabButton
-                  active={tab === 'admin'}
-                  onClick={() => setTab('admin')}
-                >
-                  Admin
-                </TabButton>
+                <>
+                  <TabButton
+                    active={tab === 'admin'}
+                    onClick={() => setTab('admin')}
+                  >
+                    Admin
+                  </TabButton>
+                  <TabButton
+                    active={tab === 'survey'}
+                    onClick={() => setTab('survey')}
+                  >
+                    Hasil Survei
+                  </TabButton>
+                </>
               )}
             </div>
           )}
@@ -188,6 +197,12 @@ export function AccountOverlay({
           ) : tab === 'admin' ? (
             isAdmin ? (
               <AdminPanel />
+            ) : (
+              <ProfilePanel />
+            )
+          ) : tab === 'survey' ? (
+            isAdmin ? (
+              <SurveyResultsPanel />
             ) : (
               <ProfilePanel />
             )
